@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Library Loan System</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; max-width: 400px; margin: auto;}
+        input, button { display: block; width: 100%; margin-bottom: 10px; padding: 8px; }
+        #message { margin-top: 15px; padding: 10px; border-radius: 4px; display: none; }
+        .success { background-color: #d4edda; color: #155724; }
+        .error { background-color: #f8d7da; color: #721c24; }
+    </style>
+</head>
+<body>
+
+    <h2>Borrow a Book</h2>
+    <input type="number" id="bookId" placeholder="Enter Book ID (e.g., 1)" required>
+    <input type="text" id="borrowerName" placeholder="Your Name" required>
+    <button onclick="borrowBook()">Borrow Book</button>
+
+    <div id="message"></div>
+
+    <script>
+        async function borrowBook() {
+            const bookId = document.getElementById('bookId').value;
+            const borrowerName = document.getElementById('borrowerName').value;
+            const msgDiv = document.getElementById('message');
+
+            try {
+                const response = await fetch('http://localhost:8081/api/v1/loans', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ bookId: bookId, borrowerName: borrowerName })
+                });
+
+                const data = await response.json();
+                msgDiv.style.display = 'block';
+                msgDiv.innerText = data.message;
+                msgDiv.className = response.ok ? 'success' : 'error';
+                
+            } catch (error) {
+                console.error("Error connecting to server.");
+            }
+        }
+    </script>
+</body>
+</html>
